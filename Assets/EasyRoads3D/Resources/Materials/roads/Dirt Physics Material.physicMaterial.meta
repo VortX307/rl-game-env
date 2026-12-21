@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 97400e57018b727409284fa4af7cde61
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 13400000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 987
+  packageName: EasyRoads3D Free v3
+  packageVersion: v3.2.5f2
+  assetPath: Assets/EasyRoads3D/Resources/Materials/roads/Dirt Physics Material.physicMaterial
+  uploadId: 1086220

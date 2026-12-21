@@ -20,7 +20,9 @@ A direct link can be found in the most right Info tab of the EasyRoads3D toolbar
 EasyRoads3D Pro Introduction Video (The road creation process in the free version is the same):
 https://www.youtube.com/watch?v=fIcdU8AveXA
 
-Forum: http://forum.unity3d.com/threads/easyroads3d-v3-the-upcoming-new-road-system.229327/
+Forum:	Part 1 - https://discussions.unity.com/t/easyroads3d-v3-the-upcoming-new-road-system-part-1/529373
+		Part 2 - https://discussions.unity.com/t/easyroads3d-v3-the-upcoming-new-road-system-part-2/1487279
+
 EasyRoads3D Pro: https://www.assetstore.unity3d.com/en/#!/content/469
 
 

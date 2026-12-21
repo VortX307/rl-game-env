@@ -113,9 +113,11 @@ MonoBehaviour:
     crosswalkDecal: {fileID: 0}
     roadMaterial: {fileID: 2100000, guid: f182e2714eb8a714a99ed091081ce16c, type: 2}
     roadMaterials: []
-    roadPhysicsMaterial: {fileID: 2100000, guid: f182e2714eb8a714a99ed091081ce16c, type: 2}
+    roadPhysicsMaterial: {fileID: 13400000, guid: a961db1b80be75e4ea884172855b8e08,
+      type: 2}
     roadPhysicsMaterials: []
-    connectionMaterial: {fileID: 2100000, guid: 3c555588afad81d428ad1704d5d015a7, type: 2}
+    connectionMaterial: {fileID: 2100000, guid: 3c555588afad81d428ad1704d5d015a7,
+      type: 2}
     isSideObject: 0
     isCustomRoad: 0
     subSegments: 0
@@ -182,6 +184,13 @@ MonoBehaviour:
     trafficPosts: []
     activeTrafficPostIndex: 0
     showTrafficPosts: 0
+    centerObject: {fileID: 0}
+    centerObjectActive: 0
+    islandObject: {fileID: 0}
+    islandObjectActive: 0
+    medianObjectID: 0
+    medianObjectActive: 0
+    materialCreatorIsSet: 0
     materialCreator: 0
     synchRoadWidth: 0
     totalLanes: 0
@@ -205,6 +214,7 @@ MonoBehaviour:
     laneMarkingInterval: 0
     medianIsland: 0
     medianWidth: 0
+    medianShoulderWidth: 0
     medianLineMarkingStyle: 0
     medianLineMarkingWidth: 0
     medianLineMarkingSize: 0
@@ -214,15 +224,19 @@ MonoBehaviour:
     medianRightLineMarkingColor: {r: 0, g: 0, b: 0, a: 0}
     materialType: 0
     baseTexture: {fileID: 0}
+    baseTextureMask: {fileID: 0}
     baseTextureSize: 0
     baseTexture2: {fileID: 0}
     normalMap: {fileID: 0}
+    pbrNoiseSourceTexture: {fileID: 0}
     pbrTexture: {fileID: 0}
+    pbrNoiseTexture: {fileID: 0}
     pbrLaneStrength: 0
     pbrCurveStrength: 0
     noiseTexture: {fileID: 0}
     noiseTexture2: {fileID: 0}
     linesTexture: {fileID: 0}
+    connectionLinesTexture: {fileID: 0}
     linesTextureSize: 0
     linesNormalMapBlend: 0
     normalMapScale: 0
@@ -230,6 +244,25 @@ MonoBehaviour:
     smoothnessScale: 0
     aoScale: 0
     lineMaskQuality: 0
+    dynMapsUpdated: 0
+    roadEdgeMapping: 0
+    baseUVs: []
+    leftEdgeUVs: []
+    leftEdgeWidth: 0
+    rightEdgeUVs: []
+    rightEdgeWidth: 0
+    laneNoiseControl: 0
+    mirrorLaneNoiseOnShoulder: 0
+    noiseMaps: []
+    noiseMap: {fileID: 0}
+    noiseBaseMapTiling: 0
+    noiseMapTiling: 0
+    bakeLinePBR: 0
+    shoulderOffset: 0
+    defaultLanesMetSM: 0
+    defaultShoulderMetSM: 0
+    unwrapUVs: 0
+    connectionShoulderMarkings: 0
   crossingCornerPresets: []
   sidewalkPresets: []
   textureData: []
@@ -237,6 +270,9 @@ MonoBehaviour:
   logIndex: 0
   updateInt: 2
   resourcesFolder: Resources
-  projectid: 179179896314877
-  isHDRP: 0
+  projectid: 178283801086443
+  ERVersion: 
   isURP: 0
+  URPVersion: 
+  isHDRP: 0
+  HDRPVersion: 
