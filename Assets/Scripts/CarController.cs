@@ -1,3 +1,4 @@
+
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -24,7 +25,7 @@ public class CarController : MonoBehaviour
 
 
     [SerializeField] private Rigidbody rb;      //Experiment with different values of COM
-    
+
     [SerializeField] private float steerInput;  //-1.0 to 1.0
     [SerializeField] private float throttleInput;   //-1.0 to 1.0
     [SerializeField] private float brakeInput;  //0.0 to 1.0
@@ -45,11 +46,11 @@ public class CarController : MonoBehaviour
     public void GetInputs(float steer, float throttle, float brake)
     {
         steerInput = Mathf.Clamp(steer, -1.0f, 1.0f);
-        throttleInput = Mathf.Clamp(throttle, -1.0f, 1.0f);
+        throttleInput = Mathf.Clamp01(throttle);
         brakeInput = Mathf.Clamp01(brake);
     }
 
-    private void FixedUpdate() 
+    public void RunPhysicsStep()
     {
         currentSpeed = Speed;
         Steer();
@@ -57,7 +58,9 @@ public class CarController : MonoBehaviour
         Brake();
         SpeedCap();
         ApplyDownforce();
-        if (throttleInput < 0.75f && throttleInput > -0.75 && brakeInput == 0) EngineBrake();
+        if (throttleInput < 0.05f && brakeInput == 0f) 
+            EngineBrake();
+
     }
 
     private void Steer()
@@ -84,7 +87,8 @@ public class CarController : MonoBehaviour
         frontLeft.motorTorque = torque;
         frontRight.motorTorque = torque;
     }
-    private void Brake()    //4 wheel braking
+
+    private void Brake()
     {
         float torque = brakeInput * brakeTorque * (1 - 0.8f * Mathf.Exp(-kBrake * currentSpeed));
 
@@ -108,7 +112,7 @@ public class CarController : MonoBehaviour
             rb.linearVelocity = new Vector3(limitedVelocity.x, rb.linearVelocity.y, limitedVelocity.z);
         }
     }
-    
+
     private void EngineBrake()
     {
         frontLeft.brakeTorque = engineBrakeTorque;

@@ -1,16 +1,18 @@
+
 using System;
 using System.Collections.Concurrent;
 using System.Net;
 using UnityEngine;
 using WebSocketSharp;
 using WebSocketSharp.Server;
+using System.Collections.Generic;
 
 
 public class NetworkInput : MonoBehaviour
 {
+    private List<CarController> cars = new List<CarController>();
 
     [SerializeField] private int port = 2027;
-    [SerializeField] CarController car;
     private WebSocketServer server;
 
     [SerializeField] private GameObject carPrefab;
@@ -23,12 +25,19 @@ public class NetworkInput : MonoBehaviour
     private int raycastCount;
 
     [Serializable]
-    public class ActionData
+    public class CarActionData
     {
-        public string type;
+        public int car_id;
         public float steering;
         public float throttle;
         public float brake;
+    }
+
+    [Serializable]
+    public class ActionBatchData
+    {
+        public string type;
+        public CarActionData[] actions;
     }
 
     [Serializable]
@@ -40,71 +49,148 @@ public class NetworkInput : MonoBehaviour
         public int raycast_count;
     }
 
-    private readonly ConcurrentQueue<ActionData> inputQueue = new ConcurrentQueue<ActionData>();
-    private readonly ConcurrentQueue<InitializationData> initializationQueue = new ConcurrentQueue<InitializationData>();
+    [Serializable]
+    public class MessageEnvelope
+    {
+        public string type;
+    }
+
+    private readonly ConcurrentQueue<InitializationData> initializationQueue =
+        new ConcurrentQueue<InitializationData>();
+
+    private readonly ConcurrentQueue<ActionBatchData> actionBatchQueue =
+        new ConcurrentQueue<ActionBatchData>();
+
+    private readonly ConcurrentQueue<string> errorQueue =
+        new ConcurrentQueue<string>();
 
     private void OnMessageReceived(string message)
     {
         try
         {
-            InitializationData init =
-                JsonUtility.FromJson<InitializationData>(message);
+            MessageEnvelope envelope =
+                JsonUtility.FromJson<MessageEnvelope>(message);
 
-            if (init.type == "initialization")
-            {
-                initializationQueue.Enqueue(init);
+            if (envelope == null)
                 return;
-            }
 
-            ActionData data = JsonUtility.FromJson<ActionData>(message);
-
-            if (data != null && data.type == "action")
+            if (envelope.type == "initialization")
             {
-                inputQueue.Enqueue(data);
+                InitializationData init =
+                    JsonUtility.FromJson<InitializationData>(message);
+
+                initializationQueue.Enqueue(init);
+            }
+            else if (envelope.type == "action")
+            {
+                ActionBatchData batch =
+                    JsonUtility.FromJson<ActionBatchData>(message);
+
+                if (batch != null && batch.actions != null)
+                {
+                    actionBatchQueue.Enqueue(batch);
+                }
             }
         }
         catch (Exception e)
         {
-            Debug.LogWarning("Invalid message: " + e.Message);
+            errorQueue.Enqueue(e.Message);
         }
     }
 
     private void InitializeEnvironment(InitializationData data)
     {
         if (initialized)
-        {
-            Debug.LogWarning("Already initialized.");
             return;
-        }
+
+        if (data == null || data.car_count <= 0)
+            return;
+
+        if (data.track_number != 0)
+            return;
+
+        if (data.raycast_count <= 0)
+            return;
+
+        if (carPrefab == null || spawnPoint == null)
+            return;
 
         carCount = data.car_count;
         trackNumber = data.track_number;
         raycastCount = data.raycast_count;
 
-        if (carPrefab == null)
-        {
-            Debug.LogError("No car prefab");
-            return;
-        }
-
-        if (spawnPoint == null)
-        {
-            Debug.LogError("No spawn point");
-            return;
-        }
+        cars.Clear();
 
         for (int i = 0; i < carCount; i++)
         {
-            Instantiate(
+            GameObject spawnedCar = Instantiate(
                 carPrefab,
                 spawnPoint.position,
                 spawnPoint.rotation
             );
+
+            CarController carController =
+                spawnedCar.GetComponent<CarController>();
+
+            if (carController == null)
+            {
+                Debug.LogError($"Car {i} no controller");
+
+                foreach (CarController spawned in cars)
+                {
+                    Destroy(spawned.gameObject);
+                }
+
+                Destroy(spawnedCar);
+                cars.Clear();
+                return;
+            }
+
+            cars.Add(carController);
         }
 
         initialized = true;
+    }
 
-        Debug.Log($"Initialized {carCount} cars.");
+    private bool ApplyActionBatch(ActionBatchData batch)
+    {
+        if (batch == null || batch.actions == null)
+            return false;
+
+        if (batch.actions.Length != cars.Count)
+            return false;
+
+        bool[] received = new bool[cars.Count];
+
+        foreach (CarActionData action in batch.actions)
+        {
+            if (action == null)
+                return false;
+
+            int id = action.car_id;
+
+            if (id < 0 || id >= cars.Count)
+            {
+                Debug.LogWarning($"Invalid car ID: {id}");
+                return false;
+            }
+
+            if (received[id])
+                return false;
+
+            received[id] = true;
+        }
+
+        foreach (CarActionData action in batch.actions)
+        {
+            cars[action.car_id].GetInputs(
+                action.steering,
+                action.throttle,
+                action.brake
+            );
+        }
+
+        return true;
     }
 
     private void StartServer()
@@ -125,32 +211,39 @@ public class NetworkInput : MonoBehaviour
             Debug.LogError("Server startup failed: " + e);
         }
     }
+
     void Start()
     {
+        Physics.simulationMode = SimulationMode.Script;
         StartServer();
     }
 
     void Update()
     {
-        ActionData latest = null;
+        while (errorQueue.TryDequeue(out string error))
+        {
+            Debug.LogWarning("Invalid message: " + error);
+        }
 
         while (initializationQueue.TryDequeue(out InitializationData init))
         {
             InitializeEnvironment(init);
         }
 
-        while (inputQueue.TryDequeue(out ActionData next))
-        {
-            latest = next;
-        }
+        if (!initialized)
+            return;
 
-        if (latest != null && car != null)
+        if (actionBatchQueue.TryDequeue(out ActionBatchData batch))
         {
-            car.GetInputs(
-                latest.steering,
-                latest.throttle,
-                latest.brake
-            );
+            if (ApplyActionBatch(batch))
+            {
+                foreach (CarController currentCar in cars)
+                {
+                    currentCar.RunPhysicsStep();
+                }
+
+                Physics.Simulate(Time.fixedDeltaTime);
+            }
         }
     }
 
@@ -164,10 +257,15 @@ public class NetworkInput : MonoBehaviour
             server = null;
         }
 
-        if (car != null)
+        foreach (CarController currentCar in cars)
         {
-            car.GetInputs(0f, 0f, 0f);
+            if (currentCar != null)
+            {
+                currentCar.GetInputs(0f, 0f, 0f);
+            }
         }
+
+        Physics.simulationMode = SimulationMode.FixedUpdate;
     }
 }
 
