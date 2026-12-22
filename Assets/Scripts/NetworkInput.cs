@@ -13,6 +13,16 @@ public class NetworkInput : MonoBehaviour
     [SerializeField] CarController car;
     private WebSocketServer server;
 
+    [SerializeField] private GameObject carPrefab;
+    [SerializeField] private Transform spawnPoint;
+
+    private bool initialized = false;
+
+    private int carCount;
+    private int trackNumber;
+    private int raycastCount;
+
+    [Serializable]
     public class ActionData
     {
         public string type;
@@ -20,24 +30,81 @@ public class NetworkInput : MonoBehaviour
         public float throttle;
         public float brake;
     }
-    
+
+    [Serializable]
+    public class InitializationData
+    {
+        public string type;
+        public int car_count;
+        public int track_number;
+        public int raycast_count;
+    }
+
     private readonly ConcurrentQueue<ActionData> inputQueue = new ConcurrentQueue<ActionData>();
+    private readonly ConcurrentQueue<InitializationData> initializationQueue = new ConcurrentQueue<InitializationData>();
 
     private void OnMessageReceived(string message)
     {
         try
         {
+            InitializationData init =
+                JsonUtility.FromJson<InitializationData>(message);
+
+            if (init.type == "initialization")
+            {
+                initializationQueue.Enqueue(init);
+                return;
+            }
+
             ActionData data = JsonUtility.FromJson<ActionData>(message);
 
-            if (data == null || data.type != "action")
-                return;
-
-            inputQueue.Enqueue(data);
+            if (data != null && data.type == "action")
+            {
+                inputQueue.Enqueue(data);
+            }
         }
         catch (Exception e)
         {
             Debug.LogWarning("Invalid message: " + e.Message);
         }
+    }
+
+    private void InitializeEnvironment(InitializationData data)
+    {
+        if (initialized)
+        {
+            Debug.LogWarning("Already initialized.");
+            return;
+        }
+
+        carCount = data.car_count;
+        trackNumber = data.track_number;
+        raycastCount = data.raycast_count;
+
+        if (carPrefab == null)
+        {
+            Debug.LogError("No car prefab");
+            return;
+        }
+
+        if (spawnPoint == null)
+        {
+            Debug.LogError("No spawn point");
+            return;
+        }
+
+        for (int i = 0; i < carCount; i++)
+        {
+            Instantiate(
+                carPrefab,
+                spawnPoint.position,
+                spawnPoint.rotation
+            );
+        }
+
+        initialized = true;
+
+        Debug.Log($"Initialized {carCount} cars.");
     }
 
     private void StartServer()
@@ -66,6 +133,11 @@ public class NetworkInput : MonoBehaviour
     void Update()
     {
         ActionData latest = null;
+
+        while (initializationQueue.TryDequeue(out InitializationData init))
+        {
+            InitializeEnvironment(init);
+        }
 
         while (inputQueue.TryDequeue(out ActionData next))
         {

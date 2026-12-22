@@ -13,9 +13,11 @@ class NetworkInput:
         self.uri = uri
         self.websocket = None
 
+
     async def connect(self):
         self.websocket = await websockets.connect(self.uri)
         print("Connected to Unity!")
+
 
     async def send_action(self, steering=0.0, throttle=0.0, brake=0.0):
         if self.websocket is None:
@@ -30,6 +32,21 @@ class NetworkInput:
 
         await self.websocket.send(json.dumps(action))
 
+
+    async def initialize(self, car_count=1, track_number=0, raycast_count=5):
+        if self.websocket is None:
+            raise RuntimeError("WebSocket is not connected")
+
+        message = {
+            "type": "initialization",
+            "car_count": car_count,
+            "track_number": track_number,
+            "raycast_count": raycast_count
+        }
+
+        await self.websocket.send(json.dumps(message))
+
+
     async def close(self):
         if self.websocket is not None:
             await self.websocket.close()
@@ -43,19 +60,7 @@ async def main():
     try:
         await controller.connect()
 
-        await controller.send_action(steering=0.0, throttle=1.0, brake=0.0)
-
-        await asyncio.sleep(3)
-
-        await controller.send_action(steering=1.0, throttle=0.5, brake=0.0)
-
-        await asyncio.sleep(2)
-
-        await controller.send_action(steering=0.0, throttle=0.0, brake=1.0)
-
-        await asyncio.sleep(1)
-
-        await controller.send_action()
+        await controller.initialize(car_count=50)
 
     except Exception as e:
         print("Error:", e)
