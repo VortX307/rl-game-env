@@ -129,10 +129,10 @@ public class NetworkInput : MonoBehaviour
                 spawnPoint.rotation
             );
 
-            CarController carController =
+            CarController networkCarController =
                 spawnedCar.GetComponent<CarController>();
 
-            if (carController == null)
+            if (networkCarController == null)
             {
                 Debug.LogError($"Car {i} no controller");
 
@@ -146,7 +146,7 @@ public class NetworkInput : MonoBehaviour
                 return;
             }
 
-            cars.Add(carController);
+            cars.Add(networkCarController);
         }
 
         initialized = true;

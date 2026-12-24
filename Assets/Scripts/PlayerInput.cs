@@ -6,8 +6,9 @@ using UnityEngine.UIElements;
 public class PlayerInput : MonoBehaviour
 {
     [SerializeField] private CarController car;
+    [SerializeField] private RoadDetector roadDetector;
     
-    private void Update()
+    private void FixedUpdate()
     {
         if(Keyboard.current==null)
         {
@@ -27,5 +28,10 @@ public class PlayerInput : MonoBehaviour
         if (Keyboard.current.spaceKey.isPressed) brake = 1.0f;
 
         car.GetInputs(steer, throttle, brake);
+
+        car.RunPhysicsStep();
+
+
+        Physics.Simulate(0.0084f);
     }
 }

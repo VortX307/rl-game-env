@@ -213,6 +213,37 @@ WheelCollider:
   m_LayerOverridePriority: 0
   m_Enabled: 1
   m_ProvidesContacts: 0
+--- !u!1 &8392968583594335695
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4878865573388202967}
+  m_Layer: 6
+  m_Name: raycast_point
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4878865573388202967
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8392968583594335695}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.407, z: 7.03}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3941045557945682067}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8978081768949541711
 GameObject:
   m_ObjectHideFlags: 0
@@ -427,19 +458,22 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: cbcbdeafb7115fa49b887303c33b6545, type: 3}
       insertIndex: 16
       addedObject: {fileID: 7764926011176704158}
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: cbcbdeafb7115fa49b887303c33b6545, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4878865573388202967}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: cbcbdeafb7115fa49b887303c33b6545, type: 3}
       insertIndex: -1
       addedObject: {fileID: 8147618196226548683}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: cbcbdeafb7115fa49b887303c33b6545, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 7045855084488182294}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: cbcbdeafb7115fa49b887303c33b6545, type: 3}
-      insertIndex: -1
       addedObject: {fileID: -328862717120975844}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: cbcbdeafb7115fa49b887303c33b6545, type: 3}
       insertIndex: -1
       addedObject: {fileID: -8626537006807285038}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: cbcbdeafb7115fa49b887303c33b6545, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7110905151906469604}
   m_SourcePrefab: {fileID: 100100000, guid: cbcbdeafb7115fa49b887303c33b6545, type: 3}
 --- !u!4 &3542242107849688587 stripped
 Transform:
@@ -488,34 +522,6 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!114 &7045855084488182294
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4466084984105177641}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e413c58dec9959c46982f2d7c0033a53, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CarController
-  frontLeft: {fileID: 7758618703927022077}
-  frontRight: {fileID: 1022461407402936309}
-  backLeft: {fileID: 8929580247971819863}
-  backRight: {fileID: 5599223945781730248}
-  maxSteerAngle: 30
-  motorTorque: 3000
-  brakeTorque: 7000
-  engineBrakeTorque: 200
-  maxSpeed: 350
-  downforce: 100
-  rb: {fileID: 8147618196226548683}
-  steerInput: 0
-  throttleInput: 0
-  brakeInput: 0
-  currentSpeed: 0
-  currentSteerAngle: 0
 --- !u!114 &-328862717120975844
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -558,6 +564,34 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 4, y: 1.3, z: 10}
   m_Center: {x: 0, y: 1, z: 1}
+--- !u!114 &7110905151906469604
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4466084984105177641}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e413c58dec9959c46982f2d7c0033a53, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CarController
+  frontLeft: {fileID: 7758618703927022077}
+  frontRight: {fileID: 1022461407402936309}
+  backLeft: {fileID: 8929580247971819863}
+  backRight: {fileID: 5599223945781730248}
+  maxSteerAngle: 30
+  motorTorque: 2000
+  brakeTorque: 9000
+  engineBrakeTorque: 150
+  maxSpeed: 350
+  downforce: 100
+  rb: {fileID: 8147618196226548683}
+  steerInput: 0
+  throttleInput: 0
+  brakeInput: 0
+  currentSpeed: 0
+  currentSteerAngle: 0
 --- !u!4 &5130398163144653854 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -718037708847770778, guid: cbcbdeafb7115fa49b887303c33b6545, type: 3}
