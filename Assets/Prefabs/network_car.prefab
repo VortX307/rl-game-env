@@ -474,6 +474,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: cbcbdeafb7115fa49b887303c33b6545, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7110905151906469604}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: cbcbdeafb7115fa49b887303c33b6545, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7484226453991452936}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: cbcbdeafb7115fa49b887303c33b6545, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7330402839946582227}
   m_SourcePrefab: {fileID: 100100000, guid: cbcbdeafb7115fa49b887303c33b6545, type: 3}
 --- !u!4 &3542242107849688587 stripped
 Transform:
@@ -592,6 +598,42 @@ MonoBehaviour:
   brakeInput: 0
   currentSpeed: 0
   currentSteerAngle: 0
+--- !u!114 &7484226453991452936
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4466084984105177641}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 20aa76e156cca65499978c8ec1417b98, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoadRaycastSensor
+  sensorOrigin: {fileID: 4878865573388202967}
+  roadLayer:
+    serializedVersion: 2
+    m_Bits: 128
+  frontLeft: {fileID: 7758618703927022077}
+  frontRight: {fileID: 1022461407402936309}
+  backLeft: {fileID: 8929580247971819863}
+  backRight: {fileID: 5599223945781730248}
+  rayStartHeight: 1
+  verticalRayLength: 2
+  sampleStep: 0.5
+  refinementIterations: 5
+--- !u!114 &7330402839946582227
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4466084984105177641}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 93187fbc2ceb0fd4884afa6b8b822ebf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LapTracker
 --- !u!4 &5130398163144653854 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -718037708847770778, guid: cbcbdeafb7115fa49b887303c33b6545, type: 3}

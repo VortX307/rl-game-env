@@ -47,3 +47,6 @@ MonoBehaviour:
   port: 2027
   carPrefab: {fileID: 4466084984105177641, guid: 1441056d69469694e80672abbc7e4576, type: 3}
   spawnPoint: {fileID: 0}
+  trackPath: {fileID: 0}
+  startLine: {fileID: 0}
+  bufferGate: {fileID: 0}

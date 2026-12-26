@@ -13,11 +13,9 @@ class NetworkInput:
         self.uri = uri
         self.websocket = None
 
-
     async def connect(self):
         self.websocket = await websockets.connect(self.uri)
         print("Connected to Unity!")
-
 
     async def send_actions(self, actions):
         if self.websocket is None:
@@ -30,8 +28,20 @@ class NetworkInput:
 
         await self.websocket.send(json.dumps(message))
 
+    async def receive_observations(self):
+        if self.websocket is None:
+            raise RuntimeError("WebSocket is not connected")
 
-    async def initialize(self, car_count=1, track_number=0, raycast_count=5):
+        message = await self.websocket.recv()
+        return json.loads(message)
+
+    async def step(self, actions):
+        await self.send_actions(actions)
+        return await self.receive_observations()
+
+    async def initialize(self, car_count=1, track_number=0,
+                         raycast_count=8, raycast_length=10.0):
+
         if self.websocket is None:
             raise RuntimeError("WebSocket is not connected")
 
@@ -39,11 +49,11 @@ class NetworkInput:
             "type": "initialization",
             "car_count": car_count,
             "track_number": track_number,
-            "raycast_count": raycast_count
+            "raycast_count": raycast_count,
+            "raycast_length": raycast_length
         }
 
         await self.websocket.send(json.dumps(message))
-
 
     async def close(self):
         if self.websocket is not None:
@@ -56,22 +66,42 @@ async def main():
 
     try:
         await controller.connect()
-        await controller.initialize(car_count=2)
+
+        await controller.initialize(
+            car_count=2,
+            track_number=0,
+            raycast_count=8,
+            raycast_length=10.0
+        )
 
         actions = [
             {"car_id": 0, "steering": 0.5, "throttle": 1.0, "brake": 0.0},
             {"car_id": 1, "steering": -0.2, "throttle": 0.8, "brake": 0.0}
         ]
 
-        for _ in range(150):
-            await controller.send_actions(actions)
-            await asyncio.sleep(0.0084)   #120Hz (same as unity)
+        for step in range(150):
+
+            observation = await controller.step(actions)
+
+            if step % 10 == 0:
+                print(f"\nSimulation step: {observation['step']}")
+
+                for car in observation["cars"]:
+                    print(f"\nCar {car['car_id']}")
+                    print("On road:", car["is_on_road"])
+                    print("Raycasts:", car["raycast_readings"])
+                    print("Finished lap:", car["finished_lap"])
+                    print("Lap count:", car["lap_count"])
+                    print("Speed:", car["speed"], "km/h")
+                    print("Spline distance:", car["spline_distance"], "m")
+                    print("Track progress:", car["track_progress"] * 100, "%")
+                    print("Heading error:", car["heading_error"], "degrees")
 
     except Exception as e:
         print("Error:", e)
+
     finally:
         await controller.close()
-
 
 
 if __name__ == "__main__":
